@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Slide Rule">
+<meta name="theme-color" content="#0d1117">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Slide rule bezel</title>
+<meta name="claude:search" content="An interactive pilot's watch with a working circular slide rule bezel. Drag the rotating outer bezel against the fixed inner logarithmic scale to multiply, divide, work out speed, time and distance, and convert nautical miles, statute miles and kilometres. Styled like an aviator chronograph with an ivory bezel, deep blue dial and live hands. Also known as an E6B-style flight computer bezel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9ecef,#0d1117);--ink:light-dark(#0f1b2d,#e6ebf2);--muted:light-dark(#4d5b6e,#9aa7b8);--card:light-dark(#ffffff,#161d27);--line:light-dark(#d3d9e0,#2a3442);--acc:#e4502a;--blue:light-dark(#12305a,#6fa3e8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:1240px;margin:0 auto;padding:24px 16px 40px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px}
+#watch{width:100%;max-width:640px;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.28))}
+#watch:focus-visible{outline:3px solid var(--acc);outline-offset:6px;border-radius:50%}
+#bezel{cursor:grab}#watch.drag #bezel{cursor:grabbing}
+.hint{color:var(--muted);font-size:14px;text-align:center}
+aside{display:grid;gap:18px}
+h1{font-size:clamp(32px,4.5vw,48px)}
+.lede{color:var(--muted);margin:8px 0 0;max-width:60ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{font-size:22px;margin-bottom:10px}
+.read{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline}
+.read span{color:var(--muted);font-size:15px}
+.read b{font:600 26px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.read b.hot{color:var(--acc)}
+@media(max-width:600px){.read{grid-template-columns:minmax(0,1fr)}.read b{text-align:left;margin-bottom:8px}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=number]{width:110px;min-height:44px;font-size:16px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label.tg{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;color:var(--muted)}
+label.tg input{width:20px;height:20px;accent-color:var(--acc)}
+.ex{font-size:15px;color:var(--muted);margin:10px 0 0}
+.ex strong{color:var(--ink)}
+</style>
+<main>
+  <section class="stage">
+    <svg id="watch" viewBox="-260 -260 520 520" tabindex="0" role="img" aria-label="Pilot's watch with a rotating slide rule bezel. Drag the outer ring or use the arrow keys to turn it.">
+      <defs>
+        <radialGradient id="dialG" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#1d4a85"/><stop offset=".7" stop-color="#12305a"/><stop offset="1" stop-color="#0a1c36"/></radialGradient>
+        <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".35" stop-color="#a9b1ba"/><stop offset=".55" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7d868f"/></linearGradient>
+        <radialGradient id="ivory" cx="50%" cy="45%" r="55%"><stop offset=".8" stop-color="#f6f1e4"/><stop offset="1" stop-color="#e6dfcc"/></radialGradient>
+        <linearGradient id="handG" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8c0c9"/></linearGradient>
+      </defs>
+      <circle r="256" fill="url(#steel)"/>
+      <circle r="252" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
+      <g id="bezel"></g>
+      <g id="fixed"></g>
+      <line id="cursor" x1="0" y1="-246" x2="0" y2="-160" stroke="#e4502a" stroke-width="1.6" opacity="0"/>
+      <g id="hands"></g>
+    </svg>
+    <div class="hint">Click and hold the ivory bezel, then drag to turn it. Arrow keys work too (Shift for fine steps).</div>
+  </section>
+
+  <aside>
+    <div>
+      <h1>Slide rule bezel</h1>
+      <p class="lede">The outer ring turns over a fixed inner scale. Both are logarithmic, so lining up two numbers keeps every pair around the dial in the same ratio.</p>
+    </div>
+
+    <div class="card">
+      <h2>Live readings</h2>
+      <div class="read">
+        <span>Outer value over inner 10 (the ratio)</span><b id="rRatio">10.00</b>
+        <span>Outer value over the speed index (60)</span><b id="rSpeed" class="hot">60.0</b>
+        <span>Over NAUT / STAT / KM</span><b id="rConv">66 / 76 / 122</b>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Look up a value</h2>
+      <div class="row">
+        <input id="q" type="number" min="1" step="any" value="30" aria-label="Inner scale value">
+        <span style="color:var(--muted)">on the inner scale sits under</span>
+        <b id="qOut" style="font:600 26px 'Barlow Condensed',sans-serif;color:var(--acc)">30.0</b>
+      </div>
+      <p class="ex">A red hairline marks it on the watch. Decimal places are yours to track, as on any slide rule.</p>
+    </div>
+
+    <div class="card">
+      <h2>Try an example</h2>
+      <div class="row">
+        <button id="exMul">2 × 3</button>
+        <button id="exSpd">150 kt for 20 min</button>
+        <button id="exFuel">Fuel: 45 L/h</button>
+        <button id="reset">Reset</button>
+      </div>
+      <p class="ex" id="exText">Pick an example and the bezel turns to the right setting.</p>
+      <label class="tg"><input id="hideHands" type="checkbox"> Hide hands to read the scales</label>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const svg=$('watch'),bez=$('bezel'),fix=$('fixed'),hands=$('hands'),cur=$('cursor');
+const L10=Math.log10;
+const ang=v=>360*(((L10(v)%1)+1)%1);           // value -> degrees clockwise from 12
+const pt=(a,r)=>{const t=a*Math.PI/180;return[(r*Math.sin(t)).toFixed(2),(-r*Math.cos(t)).toFixed(2)]};
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e};
+
+const LABELS=new Set([100,110,120,130,140,150,160,170,180,190,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950]);
+function scale(parent,r0,dir,ink,fs,rText){
+  let d='';
+  for(let t=100;t<1000;){
+    const step=t<150?1:t<300?2:t<600?5:10;
+    const lab=LABELS.has(t);
+    const med=t<200?t%5===0:t<600?t%10===0:false;
+    const len=lab?13:med?8:5;
+    const a=ang(t/10);
+    const [x1,y1]=pt(a,r0),[x2,y2]=pt(a,r0+dir*len);
+    d+=`M${x1} ${y1}L${x2} ${y2}`;
+    if(lab){
+      const tx=el('text',{transform:`rotate(${a.toFixed(3)}) translate(0 ${-rText})`,'text-anchor':'middle','dominant-baseline':'central',fill:t===100?'#e4502a':ink,'font-size':t===100?fs+2:fs,'font-family':'Barlow Condensed, sans-serif','font-weight':600},parent);
+      tx.textContent=t/10;
+    }
+    t+=step;
+  }
+  el('path',{d,stroke:ink,'stroke-width':1.1,fill:'none'},parent);
+}
+
+/* ---- rotating bezel ---- */
+let teeth='';
+const N=120;
+for(let i=0;i<N;i++){
+  const a=i*360/N,b=(i+.5)*360/N;
+  const [x1,y1]=pt(a,248),[x2,y2]=pt(b,243);
+  teeth+=(i?'L':'M')+x1+' '+y1+'L'+x2+' '+y2;
+}
+el('path',{d:teeth+'Z',fill:'url(#steel)',stroke:'#6f7881','stroke-width':.6},bez);
+el('circle',{r:239,fill:'url(#ivory)',stroke:'#8a8f96','stroke-width':1.2},bez);
+scale(bez,201,1,'#12305a',15,224);
+el('circle',{r:200.5,fill:'none',stroke:'#12305a','stroke-width':1},bez);
+
+/* ---- fixed inner scale + dial ---- */
+el('circle',{r:200,fill:'#0e2647'},fix);
+scale(fix,199,-1,'#f3efe3',13,177);
+el('circle',{r:158,fill:'url(#dialG)',stroke:'#c7ced6','stroke-width':1.4},fix);
+
+const marks=[[60,'SPEED','#e4502a'],[66,'NAUT','#f3efe3'],[76,'STAT','#f3efe3'],[12.2,'KM','#f3efe3']];
+for(const [v,name,c] of marks){
+  const a=ang(v);
+  const [ax,ay]=pt(a-1.6,160),[bx,by]=pt(a+1.6,160),[tx,ty]=pt(a,168);
+  el('path',{d:`M${ax} ${ay}L${tx} ${ty}L${bx} ${by}Z`,fill:c},fix);
+  const t=el('text',{transform:`rotate(${a.toFixed(3)}) translate(0 -150)`,'text-anchor':'middle','dominant-baseline':'central',fill:c,'font-size':9.5,'font-family':'Barlow Condensed, sans-serif','font-weight':700,'letter-spacing':.5},fix);
+  t.textContent=name;
+}
+// hour indices
+for(let h=0;h<12;h++){
+  const a=h*30;
+  const [x1,y1]=pt(a,h%3?134:128),[x2,y2]=pt(a,h%3?118:104);
+  el('line',{x1,y1,x2,y2,stroke:'#f3efe3','stroke-width':h%3?4:7,'stroke-linecap':'round'},fix);
+}
+for(let m=0;m<60;m++){if(m%5===0)continue;const [x1,y1]=pt(m*6,140),[x2,y2]=pt(m*6,136);el('line',{x1,y1,x2,y2,stroke:'#9fb4cf','stroke-width':1},fix)}
+const lbl=(s,y,fs,w)=>{const t=el('text',{x:0,y,'text-anchor':'middle',fill:'#f3efe3','font-size':fs,'font-family':'Barlow Condensed, sans-serif','font-weight':w,'letter-spacing':2},fix);t.textContent=s};
+lbl('SLIDE RULE',-58,13,700);lbl('AUTOMATIC',70,9,500);lbl('CHRONOMETER',82,7.5,500);
+
+/* ---- hands ---- */
+const hH=el('path',{d:'M-5 18L-6 -10L0 -82L6 -10L5 18Z',fill:'url(#handG)',stroke:'#0a1c36','stroke-width':.8},hands);
+const hM=el('path',{d:'M-4 20L-4.5 -10L0 -128L4.5 -10L4 20Z',fill:'url(#handG)',stroke:'#0a1c36','stroke-width':.8},hands);
+const hS=el('g',{},hands);
+el('line',{x1:0,y1:30,x2:0,y2:-145,stroke:'#e4502a','stroke-width':1.6},hS);
+el('circle',{r:4,cy:-118,fill:'none',stroke:'#e4502a','stroke-width':1.4},hS);
+el('circle',{r:6,fill:'#e4502a'},hands);el('circle',{r:2,fill:'#f3efe3'},hands);
+
+function tick(){
+  const d=new Date(),ms=d.getMilliseconds(),s=d.getSeconds()+ms/1000,m=d.getMinutes()+s/60,h=(d.getHours()%12)+m/60;
+  hH.setAttribute('transform',`rotate(${h*30})`);hM.setAttribute('transform',`rotate(${m*6})`);hS.setAttribute('transform',`rotate(${s*6})`);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+$('hideHands').addEventListener('change',e=>{hands.style.display=e.target.checked?'none':''});
+
+/* ---- state & readings ---- */
+let theta=0; // bezel rotation, degrees clockwise
+const outerAt=a=>10*Math.pow(10,((((a-theta)/360)%1)+1)%1);
+const fmt=v=>v>=99.95?'10.0':v.toFixed(v<20?2:1);
+function render(){
+  bez.setAttribute('transform',`rotate(${theta.toFixed(3)})`);
+  $('rRatio').textContent=fmt(outerAt(0));
+  $('rSpeed').textContent=fmt(outerAt(ang(60)));
+  $('rConv').textContent=[66,76,12.2].map(v=>fmt(outerAt(ang(v)))).join(' / ');
+  const q=parseFloat($('q').value);
+  if(q>0){
+    const a=ang(q);
+    cur.setAttribute('transform',`rotate(${a.toFixed(3)})`);cur.setAttribute('opacity',1);
+    $('qOut').textContent=fmt(outerAt(a));
+  } else {cur.setAttribute('opacity',0);$('qOut').textContent='–'}
+}
+$('q').addEventListener('input',render);
+
+/* ---- dragging ---- */
+let dragging=false,last=0;
+function local(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+const angOf=p=>Math.atan2(p.x,-p.y)*180/Math.PI;
+svg.addEventListener('pointerdown',e=>{
+  const p=local(e),r=Math.hypot(p.x,p.y);
+  if(r<200||r>258)return;
+  dragging=true;last=angOf(p);anim=null;svg.setPointerCapture(e.pointerId);svg.classList.add('drag');e.preventDefault();
+});
+svg.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const a=angOf(local(e));let d=a-last;
+  if(d>180)d-=360;if(d<-180)d+=360;
+  theta+=d;last=a;render();
+});
+const end=()=>{dragging=false;svg.classList.remove('drag')};
+svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+svg.addEventListener('keydown',e=>{
+  const s=e.shiftKey?.1:1;
+  if(e.key==='ArrowRight'||e.key==='ArrowUp'){theta+=s;anim=null;render();e.preventDefault()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowDown'){theta-=s;anim=null;render();e.preventDefault()}
+});
+
+/* ---- examples ---- */
+let anim=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function turnTo(target){
+  let d=((target-theta)%360+540)%360-180; // shortest way
+  const from=theta,t0=performance.now(),dur=reduce?0:700,me={};anim=me;
+  const step=now=>{
+    if(anim!==me)return;
+    const k=dur?Math.min(1,(now-t0)/dur):1,e=1-Math.pow(1-k,3);
+    theta=from+d*e;render();if(k<1)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const ex=$('exText');
+$('exMul').onclick=()=>{ // outer 20 over inner 10, read over inner 30
+  $('q').value=30;turnTo(-360*L10(2));
+  ex.innerHTML='<strong>Multiply.</strong> Outer 20 sits over inner 10, so every outer value is twice the inner one. Read outer above inner 30: <strong>60</strong>, so 2 × 3 = 6.';
+};
+$('exSpd').onclick=()=>{ // outer 15 over speed index; inner 20 min -> 50 nm
+  $('q').value=20;turnTo(ang(60)-360*L10(1.5));
+  ex.innerHTML='<strong>Distance.</strong> Set 15 (150 kt) over the red SPEED index. Over inner 20 (minutes) the outer scale reads <strong>50</strong>, so you cover 50 nm.';
+};
+$('exFuel').onclick=()=>{ // outer 45 over speed index; inner 40 min -> 30 L
+  $('q').value=40;turnTo(ang(60)-360*L10(4.5));
+  ex.innerHTML='<strong>Fuel.</strong> Set 45 (litres per hour) over SPEED. Over inner 40 (minutes) read <strong>30</strong>, so a 40-minute leg burns 30 L.';
+};
+$('reset').onclick=()=>{$('q').value=30;turnTo(0);ex.textContent='Bezel back at zero: every outer value matches the inner one.'};
+
+render();
+}
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
